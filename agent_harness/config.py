@@ -13,8 +13,7 @@ DEFAULT_CONFIG_PATH = Path("agent_harness.yaml")
 
 @dataclass
 class ModelConfig:
-    provider: str
-    model: str
+    provider: str  # "claude" or "codex"
 
 
 @dataclass
@@ -37,7 +36,6 @@ def load_config(path: str | Path = DEFAULT_CONFIG_PATH) -> HarnessConfig:
         init_cmd=raw.get("init_cmd", "bash init.sh"),
         max_steps=int(raw.get("max_steps", 50)),
         model=ModelConfig(
-            provider=model_cfg.get("provider", "anthropic"),
-            model=model_cfg.get("model", "claude-3.5-sonnet"),
+            provider=model_cfg.get("provider", "claude"),
         ),
     )
