@@ -22,7 +22,10 @@ class FileEdit(TypedDict):
 
 def load_tasks(path: str | Path) -> list[dict[str, Any]]:
     """Load tasks from JSON file."""
-    data = json.loads(Path(path).read_text())
+    p = Path(path)
+    if not p.exists():
+        return []
+    data = json.loads(p.read_text())
     return data.get("tasks", [])
 
 
@@ -33,7 +36,10 @@ def save_tasks(path: str | Path, tasks: list[dict[str, Any]]) -> None:
 
 def read_progress_tail(path: str | Path, max_lines: int = 50) -> str:
     """Read the last N lines of the progress file."""
-    text = Path(path).read_text()
+    p = Path(path)
+    if not p.exists():
+        return ""
+    text = p.read_text()
     lines = text.splitlines()
     return "\n".join(lines[-max_lines:])
 

@@ -1,0 +1,13 @@
+agents:
+- id: 1
+  scope: researcher desigining high level architecture
+- id: 2
+  scope: implementer
+executor_model: codex
+features_file: feature_list.json
+goal: I want to add multiple agnets communication protocol for my current setup
+init_cmd: bash init.sh
+num_agents: 2
+planner_model: codex
+progress_file: agent-progress.md
+provider: codex

@@ -1,0 +1,68 @@
+{
+  "tasks": [
+    {
+      "id": "task_001",
+      "title": "Design multi-agent communication protocol",
+      "description": "Document a multi-agent communication workflow (message schema, routing, persistence, conflict-avoidance rules) and how it plugs into current orchestrator/config. Create `docs/multi_agent_protocol.md` outlining message fields, storage format, and orchestrator responsibilities; include an example of two agents exchanging updates.",
+      "status": "todo",
+      "assigned_agent": 1,
+      "dependencies": [],
+      "verification": "Document exists with clear protocol, schema, and example; reviewers can understand how agents communicate without reading code.",
+      "files_touched": [
+        "docs/multi_agent_protocol.md"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "task_002",
+      "title": "Add config and state for agent messaging",
+      "description": "Extend harness config to support a message log path and enable/disable multi-agent messaging. Add state utilities for persisting and reading agent messages (timestamp, from_agent, to_agent, content, related_task). Implement in `agent_harness/config.py`, `agent_harness/state.py`, and create `agent_harness/communication.py` with typed helpers.",
+      "status": "todo",
+      "assigned_agent": 2,
+      "dependencies": [
+        "task_001"
+      ],
+      "verification": "Config loads/saves messaging fields; message read/write helpers pass a small manual invocation in a Python REPL and persist messages to disk correctly.",
+      "files_touched": [
+        "agent_harness/config.py",
+        "agent_harness/state.py",
+        "agent_harness/communication.py"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "task_003",
+      "title": "Wire orchestrator and CLI agent for multi-agent messaging",
+      "description": "Update orchestrator to spin up multiple agents based on config, run them in round-robin respecting dependencies/assignments, and pass recent messages into each prompt. Modify `agent_harness/agents/cli_agent.py` to consume message context and emit new messages in its JSON response; handle them in `agent_harness/orchestrator.py` by appending to the message log. Ensure backward compatibility when only one agent is configured.",
+      "status": "todo",
+      "assigned_agent": 2,
+      "dependencies": [
+        "task_002"
+      ],
+      "verification": "Run harness in a sample repo with two agents; observe alternating execution, messages written to the log, and no crashes when single-agent mode is used.",
+      "files_touched": [
+        "agent_harness/orchestrator.py",
+        "agent_harness/agents/cli_agent.py",
+        "agent_harness/communication.py"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "task_004",
+      "title": "Expose multi-agent messaging via CLI and docs",
+      "description": "Update CLI defaults/help text to mention multi-agent messaging, surface message log path in `agent_harness.yaml` scaffold, and document usage. Touch `agent_harness/cli.py`, `agent_harness/scaffold.py`, and `README.md` to describe running with multiple agents and where to read messages.",
+      "status": "todo",
+      "assigned_agent": 2,
+      "dependencies": [
+        "task_003"
+      ],
+      "verification": "`agent-harness --help` shows messaging options; scaffolded config includes message log path; README contains a short section describing multi-agent runs and message inspection.",
+      "files_touched": [
+        "agent_harness/cli.py",
+        "agent_harness/scaffold.py",
+        "README.md"
+      ],
+      "notes": ""
+    }
+  ]
+}

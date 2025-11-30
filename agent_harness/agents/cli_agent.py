@@ -9,36 +9,56 @@ from .base import BaseAgent, CodingResult
 
 
 PROMPT_TEMPLATE = """\
-You are a coding agent working within agent-harness.
+You are Agent {agent_id} working in a multi-agent coding team.
 
-Current task:
+## Your Scope
+You are responsible for: {agent_scope}
+
+## Getting Bearings
+1. Check the git log below to see what other agents have done
+2. Review your assigned task and its dependencies
+3. Verify the environment works before making changes
+
+## Your Current Task
 {task}
 
-All tasks:
+## All Tasks (for context on what others are doing)
 {tasks}
 
-Recent progress:
+## Recent Activity
 {progress}
 
-Respond with ONLY valid JSON matching this schema:
+## Your Workflow
+1. Understand what other agents have built (from git log above)
+2. Implement your task incrementally
+3. Test your changes work correctly
+4. The orchestrator will commit your work automatically
+5. Only mark as "done" after verifying it works
+
+## Response Format
+Respond with ONLY valid JSON:
 {{
   "task_update": {{"id": "<task_id>", "status": "todo|in-progress|done", "notes": "<optional>"}},
   "file_edits": [{{"path": "<relative_path>", "content": "<full_file_content>"}}],
   "progress_entry": "<one-line summary of what you did>"
 }}
 
-Guidelines:
-- Set status to "in-progress" if partially done, "done" if complete
-- file_edits should contain the complete file content, not patches
-- Keep progress_entry concise (one sentence)
+## Critical Rules
+- Do NOT edit files outside your scope (other agents own those)
+- Do NOT edit feature_list.json or agent-progress.md (orchestrator manages those)
+- Test before marking done
+- Leave codebase in a clean, working state
+- Coordinate with other agents through your progress_entry
 """
 
 
 class CLIAgent(BaseAgent):
     """Agent that uses claude or codex CLI tools."""
 
-    def __init__(self, provider: str = "claude") -> None:
+    def __init__(self, provider: str = "codex", agent_id: int = 1, scope: str = "All tasks") -> None:
         self.provider = provider
+        self.agent_id = agent_id
+        self.scope = scope
 
     def run_step(
         self,
@@ -47,6 +67,8 @@ class CLIAgent(BaseAgent):
         progress_tail: str,
     ) -> CodingResult:
         prompt = PROMPT_TEMPLATE.format(
+            agent_id=self.agent_id,
+            agent_scope=self.scope,
             task=json.dumps(task, indent=2),
             tasks=json.dumps(tasks, indent=2),
             progress=progress_tail,
@@ -60,9 +82,17 @@ class CLIAgent(BaseAgent):
 
     def _call_cli(self, prompt: str) -> str | None:
         if self.provider == "claude":
-            cmd = ["claude", "-p", prompt]
+            cmd = ["claude", "--dangerously-skip-permissions", "--model", "claude-opus-4-5", "-p", prompt]
         elif self.provider == "codex":
-            cmd = ["codex", "exec", prompt]
+            cmd = [
+                "codex", "exec", prompt,
+                "--model", "gpt-5-codex-max",
+                "-c", "model_reasoning_effort=xhigh",
+                "-c", "approval_policy=never",
+                "-c", "sandbox_mode=danger-full-access",
+            ]
+        elif self.provider == "gemini":
+            cmd = ["gemini", "--yolo", "-m", "gemini-3-pro-preview", "-p", prompt]
         else:
             print(f"[agent] Unknown provider: {self.provider}")
             return None
